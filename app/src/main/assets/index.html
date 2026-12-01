@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Maqueda · App Casa</title>
+    <link rel="stylesheet" href="static/style.css" />
+</head>
+<body>
+<div class="app-shell">
+    <!-- Cabecera + Tiempo + Casa -->
+    <header class="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-gradient"></div>
+
+        <div class="topbar">
+            <button class="icon-btn" id="btn-refresh" aria-label="Actualizar">↻</button>
+            <div class="location-box">
+                <div class="loc-main" id="zone-name">Maqueda</div>
+                <div class="loc-sub" id="zone-sub">Málaga</div>
+            </div>
+            <button class="icon-btn" id="btn-dgt" title="Incidencias DGT">!</button>
+        </div>
+
+        <div class="weather-hero">
+            <div class="weather-icon" id="weather-icon">☀️</div>
+            <div class="weather-temp" id="temp-now">--°C</div>
+            <div class="weather-desc" id="weather-desc">Cargando...</div>
+            <div class="weather-minmax" id="temp-range">Máx. --° Mín. --°</div>
+        </div>
+    </header>
+
+    <main class="content">
+        <!-- Barra de ruta al trabajo -->
+        <a id="btn-maps" class="route-bar" href="#" target="_blank" rel="noopener noreferrer">
+            <div class="route-left">
+                <span class="car-icon">🚗</span>
+                <div>
+                    <div class="route-title" id="work-name">Hasta Málaga Nostrum</div>
+                    <div class="route-from" id="home-label">Desde Maqueda</div>
+                </div>
+            </div>
+            <div class="route-right">
+                <span class="route-time" id="route-duration">-- min</span>
+                <span class="route-km" id="route-distance">(-- km)</span>
+                <span class="chevron">›</span>
+            </div>
+        </a>
+
+        <!-- Noticias de Maqueda -->
+        <section class="news-section">
+            <div class="section-header">
+                <h2 id="news-title">Noticias de Málaga</h2>
+                <a id="news-more" class="see-all" href="https://news.google.com/search?q=Maqueda+Campanillas+M%C3%A1laga&hl=es&gl=ES&ceid=ES:es" target="_blank" rel="noopener noreferrer">Ver todas ›</a>
+            </div>
+            <div id="news-list" class="news-cards">
+                <div class="news-card muted">Cargando noticias de la zona...</div>
+            </div>
+        </section>
+    </main>
+</div>
+
+</div>
+
+<!-- Modal previsión semanal liquid glass -->
+<div id="weekly-modal" class="weekly-modal hidden" aria-hidden="true">
+    <div class="weekly-backdrop" id="weekly-backdrop"></div>
+    <div class="weekly-sheet" role="dialog" aria-modal="true" aria-labelledby="weekly-title">
+        <div class="weekly-header">
+            <div>
+                <div class="weekly-eyebrow">Maqueda · Málaga</div>
+                <h3 id="weekly-title">Previsión semanal</h3>
+            </div>
+            <button class="icon-btn" id="btn-close-weekly" aria-label="Cerrar">✕</button>
+        </div>
+        <div id="weekly-list" class="weekly-list">
+            <div class="weekly-row muted">Cargando previsión de 7 días...</div>
+        </div>
+    </div>
+</div>
+
+
+<script src="static/app.js"></script>
+</body>
+</html>

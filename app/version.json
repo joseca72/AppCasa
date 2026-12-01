@@ -1,0 +1,19 @@
+{
+  "home": {
+    "name": "Mi Casa · Cortijo Costilla",
+    "zone": "Maqueda · Campanillas, Málaga",
+    "lat": 36.7412,
+    "lng": -4.5736,
+    "image": "static/casa.jpg"
+  },
+  "work": {
+    "name": "Parque Comercial Málaga Nostrum",
+    "address": "Calle Jaén, 3, Málaga",
+    "lat": 36.6854,
+    "lng": -4.4712
+  },
+  "ota": {
+    "repo": "joseca72/tu-nuevo-repo",
+    "branch": "main"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "home": {
+    "name": "Mi Casa · Cortijo Costilla",
+    "zone": "Maqueda",
+    "sub": "Málaga",
+    "lat": 36.7412,
+    "lng": -4.5736,
+    "image": "static/casa.jpg"
+  },
+  "work": {
+    "name": "Hasta Málaga Nostrum",
+    "address": "Calle Jaén, 3, Málaga",
+    "lat": 36.6854,
+    "lng": -4.4712
+  },
+  "ota": {
+    "repo": "joseca72/app-casa",
+    "branch": "main"
+  }
+}

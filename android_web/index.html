@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Base · Cortijo Costilla</title>
+    <link rel="stylesheet" href="static/style.css" />
+</head>
+<body>
+<main class="container">
+    <!-- Cabecera / Tarjeta de la Casa -->
+    <section class="card hero-card">
+        <div class="hero-overlay">
+            <span class="badge" id="zone-name">Maqueda · Campanillas</span>
+            <h1 id="home-title">Mi Casa · Cortijo Costilla</h1>
+            <p class="coords" id="home-coords">36.7412, -4.5736</p>
+        </div>
+    </section>
+
+    <!-- Bloque Tiempo -->
+    <section class="card weather-card">
+        <div class="card-header">
+            <h2>Tiempo en la zona</h2>
+            <span id="weather-updated" class="muted">Cargando...</span>
+        </div>
+        <div class="weather-main">
+            <div class="temp-big" id="temp-now">--°</div>
+            <div class="weather-details">
+                <div id="weather-desc">Consultando Open-Meteo...</div>
+                <div class="muted" id="temp-range">Máx: --° · Mín: --°</div>
+                <div class="muted" id="weather-wind">Viento: -- km/h · Lluvia: --%</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bloque Tráfico al Trabajo -->
+    <section class="card traffic-card">
+        <div class="card-header">
+            <h2>Ruta al trabajo</h2>
+            <span class="pill" id="route-summary">A-357</span>
+        </div>
+        <p class="dest-name" id="work-name">Parque Comercial Málaga Nostrum</p>
+        <div class="route-metrics">
+            <div>
+                <span class="metric-value" id="route-duration">-- min</span>
+                <span class="metric-label">Tiempo base</span>
+            </div>
+            <div>
+                <span class="metric-value" id="route-distance">-- km</span>
+                <span class="metric-label">Distancia</span>
+            </div>
+        </div>
+        <div class="actions">
+            <a id="btn-maps" class="btn-primary" href="#" target="_blank">Abrir tráfico en vivo (Maps)</a>
+            <a class="btn-secondary" href="https://infocar.dgt.es/etraffic/" target="_blank">Incidencias DGT</a>
+        </div>
+    </section>
+
+    <!-- Bloque Noticias de la Zona -->
+    <section class="card news-card">
+        <div class="card-header">
+            <h2>Noticias y avisos · Zona</h2>
+            <button id="btn-refresh" class="btn-icon" title="Actualizar">↻</button>
+        </div>
+        <ul id="news-list" class="news-list">
+            <li class="muted">Cargando titulares de Campanillas y Málaga...</li>
+        </ul>
+    </section>
+</main>
+
+<script src="static/app.js"></script>
+</body>
+</html>
