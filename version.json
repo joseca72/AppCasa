@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "versionName": "1.0.0",
+  "notes": "Versión inicial con previsión semanal y efectos climáticos",
+  "files": [
+    "app/src/main/assets/index.html",
+    "app/src/main/assets/static/app.js",
+    "app/src/main/assets/static/style.css",
+    "app/src/main/assets/static/casa.jpg",
+    "app/src/main/assets/data/config.json"
+  ]
+}
