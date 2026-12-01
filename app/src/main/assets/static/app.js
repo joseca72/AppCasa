@@ -429,3 +429,85 @@ document.addEventListener('DOMContentLoaded', () => {
     backdrop.addEventListener('click', closeWeeklyWeather);
   }
 });
+
+const OTA_VERSION_URL =
+  'https://raw.githubusercontent.com/joseca72/AppCasa/main/version.json';
+const OTA_RAW_BASE =
+  'https://raw.githubusercontent.com/joseca72/AppCasa/main/';
+const LOCAL_VERSION_KEY = 'appcasa_ota_version';
+
+function getCurrentAppVersion() {
+  const saved = Number(localStorage.getItem(LOCAL_VERSION_KEY) || '1');
+  return Number.isFinite(saved) ? saved : 1;
+}
+
+function showUpdatePrompt(remoteInfo, onAccept) {
+  let banner = document.getElementById('ota-update-banner');
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'ota-update-banner';
+    banner.style.cssText = [
+      'position:fixed',
+      'left:16px',
+      'right:16px',
+      'bottom:18px',
+      'z-index:60',
+      'padding:16px',
+      'border-radius:22px',
+      'background:rgba(10,36,88,0.96)',
+      'border:1px solid rgba(255,255,255,0.38)',
+      'box-shadow:0 14px 34px rgba(0,10,32,0.55)',
+      'color:#fff',
+      'display:flex',
+      'flex-direction:column',
+      'gap:10px'
+    ].join(';');
+    document.body.appendChild(banner);
+  }
+
+  const notesText = remoteInfo.notes ? escapeHtml(remoteInfo.notes) : 'Hay mejoras disponibles.';
+  banner.innerHTML = `
+    <div style="font-weight:700;font-size:15px;">Nueva versión disponible (${escapeHtml(String(remoteInfo.versionName || remoteInfo.version))})</div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.84);">${notesText}</div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px;">
+      <button id="ota-btn-later" style="padding:8px 14px;border-radius:14px;border:1px solid rgba(255,255,255,0.28);background:transparent;color:#fff;cursor:pointer;">Más tarde</button>
+      <button id="ota-btn-now" style="padding:8px 16px;border-radius:14px;border:none;background:#3b82f6;color:#fff;font-weight:700;cursor:pointer;">Actualizar</button>
+    </div>
+  `;
+
+  banner.querySelector('#ota-btn-later')?.addEventListener('click', () => {
+    banner.remove();
+  });
+
+  banner.querySelector('#ota-btn-now')?.addEventListener('click', async () => {
+    const btnNow = banner.querySelector('#ota-btn-now');
+    if (btnNow) btnNow.textContent = 'Actualizando...';
+    await onAccept();
+    banner.remove();
+  });
+}
+
+async function checkForOtaUpdate() {
+  try {
+    const res = await fetch(`${OTA_VERSION_URL}?t=${Date.now()}`, {
+      cache: 'no-store'
+    });
+    if (!res.ok) return;
+
+    const remote = await res.json();
+    const remoteVersion = Number(remote.version || 0);
+    const currentVersion = getCurrentAppVersion();
+
+    if (remoteVersion > currentVersion) {
+      showUpdatePrompt(remote, async () => {
+        if (window.AndroidBridge && typeof window.AndroidBridge.applyOtaUpdate === 'function') {
+          window.AndroidBridge.applyOtaUpdate(JSON.stringify(remote));
+        }
+        localStorage.setItem(LOCAL_VERSION_KEY, String(remoteVersion));
+        window.location.reload();
+      });
+    }
+  } catch {
+    // Sin conexión o sin cambios: no interrumpe el uso normal
+  }
+}
