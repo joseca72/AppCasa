@@ -1,5 +1,7 @@
 package com.appcasa
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
@@ -9,9 +11,12 @@ import android.webkit.WebViewClient
 import androidx.appcompat.app.AppCompatActivity
 import androidx.webkit.WebViewAssetLoader
 import java.io.BufferedReader
+import java.io.File
+import java.io.FileOutputStream
 import java.io.InputStreamReader
 import java.net.HttpURLConnection
 import java.net.URL
+import org.json.JSONObject
 
 class MainActivity : AppCompatActivity() {
 
@@ -24,9 +29,20 @@ class MainActivity : AppCompatActivity() {
         webView = createdWebView
         setContentView(webView)
 
-        val assetLoader = WebViewAssetLoader.Builder()
+        val otaDir = File(filesDir, "ota_web")
+        val hasOtaIndex = File(otaDir, "index.html").exists()
+
+        val assetLoaderBuilder = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
-            .build()
+
+        if (hasOtaIndex) {
+            assetLoaderBuilder.addPathHandler(
+                "/ota/",
+                WebViewAssetLoader.InternalStoragePathHandler(this, otaDir)
+            )
+        }
+
+        val assetLoader = assetLoaderBuilder.build()
 
         webView.settings.apply {
             javaScriptEnabled = true
@@ -56,42 +72,26 @@ class MainActivity : AppCompatActivity() {
 
                 return try {
                     if (urlStr.startsWith("intent://", ignoreCase = true)) {
-                        val parsed = android.content.Intent.parseUri(
-                            urlStr,
-                            android.content.Intent.URI_INTENT_SCHEME
-                        )
+                        val parsed = Intent.parseUri(urlStr, Intent.URI_INTENT_SCHEME)
                         try {
-                            parsed.addCategory(android.content.Intent.CATEGORY_BROWSABLE)
+                            parsed.addCategory(Intent.CATEGORY_BROWSABLE)
                             parsed.component = null
                             parsed.selector = null
                             startActivity(parsed)
                         } catch (_: Exception) {
                             val fallbackUrl = parsed.getStringExtra("browser_fallback_url")
                             if (!fallbackUrl.isNullOrBlank()) {
-                                startActivity(
-                                    android.content.Intent(
-                                        android.content.Intent.ACTION_VIEW,
-                                        android.net.Uri.parse(fallbackUrl)
-                                    )
-                                )
+                                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(fallbackUrl)))
                             } else {
                                 val httpsUrl = urlStr
                                     .replaceFirst(Regex("^intent://", RegexOption.IGNORE_CASE), "https://")
                                     .substringBefore("#Intent;")
-                                startActivity(
-                                    android.content.Intent(
-                                        android.content.Intent.ACTION_VIEW,
-                                        android.net.Uri.parse(httpsUrl)
-                                    )
-                                )
+                                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(httpsUrl)))
                             }
                         }
                         true
                     } else {
-                        val intent = android.content.Intent(
-                            android.content.Intent.ACTION_VIEW,
-                            request.url
-                        )
+                        val intent = Intent(Intent.ACTION_VIEW, request.url)
                         startActivity(intent)
                         true
                     }
@@ -101,10 +101,15 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+        val startUrl = if (hasOtaIndex) {
+            "https://appassets.androidplatform.net/ota/index.html"
+        } else {
+            "https://appassets.androidplatform.net/assets/index.html"
+        }
+        webView.loadUrl(startUrl)
     }
 
-    private class NewsBridge {
+    private inner class NewsBridge {
         @JavascriptInterface
         fun fetchNewsXml(urlString: String): String {
             return try {
@@ -127,52 +132,92 @@ class MainActivity : AppCompatActivity() {
                 "ERROR:${e.message ?: "Error de conexión"}"
             }
         }
-    }
-}
 
-@JavascriptInterface
-fun fetchOgImage(pageUrl: String): String {
-    return try {
-        val url = URL(pageUrl)
-        val conn = (url.openConnection() as HttpURLConnection).apply {
-            requestMethod = "GET"
-            instanceFollowRedirects = true
-            connectTimeout = 2500
-            readTimeout = 2500
-            setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14)")
-        }
-        val code = conn.responseCode
-        if (code !in 200..299) {
-            conn.disconnect()
-            return ""
-        }
-        val html = BufferedReader(InputStreamReader(conn.inputStream)).use {
-            val sb = StringBuilder()
-            var line: String?
-            var count = 0
-            while (conn.inputStream != null && count < 120) {
-                line = it.readLine() ?: break
-                sb.append(line).append('\n')
-                count++
-                if (line.contains("</head>", ignoreCase = true)) break
+        @JavascriptInterface
+        fun fetchOgImage(pageUrl: String): String {
+            return try {
+                val url = URL(pageUrl)
+                val conn = (url.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    instanceFollowRedirects = true
+                    connectTimeout = 2500
+                    readTimeout = 2500
+                    setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 14)")
+                }
+                val code = conn.responseCode
+                if (code !in 200..299) {
+                    conn.disconnect()
+                    return ""
+                }
+                val html = BufferedReader(InputStreamReader(conn.inputStream)).use {
+                    val sb = StringBuilder()
+                    var line: String?
+                    var count = 0
+                    while (conn.inputStream != null && count < 120) {
+                        line = it.readLine() ?: break
+                        sb.append(line).append('\n')
+                        count++
+                        if (line.contains("</head>", ignoreCase = true)) break
+                    }
+                    sb.toString()
+                }
+                conn.disconnect()
+
+                val ogRegex = Regex(
+                    """<meta[^>]+(?:property|name)=["']og:image["'][^>]+content=["']([^"']+)["']""",
+                    RegexOption.IGNORE_CASE
+                )
+                val match = ogRegex.find(html)
+                if (match != null) return match.groupValues[1].trim()
+
+                val reverseRegex = Regex(
+                    """<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']og:image["']""",
+                    RegexOption.IGNORE_CASE
+                )
+                reverseRegex.find(html)?.groupValues?.get(1)?.trim() ?: ""
+            } catch (_: Exception) {
+                ""
             }
-            sb.toString()
         }
-        conn.disconnect()
 
-        val ogRegex = Regex(
-            """<meta[^>]+(?:property|name)=["']og:image["'][^>]+content=["']([^"']+)["']""",
-            RegexOption.IGNORE_CASE
-        )
-        val match = ogRegex.find(html)
-        if (match != null) return match.groupValues[1].trim()
+        @JavascriptInterface
+        fun downloadOtaFiles(jsonStr: String): String {
+            return try {
+                val obj = JSONObject(jsonStr)
+                val filesArr = obj.optJSONArray("files") ?: return "ERROR:NO_FILES"
+                val baseUrl = "https://raw.githubusercontent.com/joseca72/AppCasa/main/"
+                val otaRoot = File(this@MainActivity.filesDir, "ota_web")
+                if (!otaRoot.exists()) otaRoot.mkdirs()
 
-        val reverseRegex = Regex(
-            """<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["']og:image["']""",
-            RegexOption.IGNORE_CASE
-        )
-        reverseRegex.find(html)?.groupValues?.get(1)?.trim() ?: ""
-    } catch (_: Exception) {
-        ""
+                for (i in 0 until filesArr.length()) {
+                    val relPath = filesArr.optString(i, "").trim()
+                    if (relPath.isEmpty()) continue
+
+                    val cleanRel = relPath.removePrefix("app/src/main/assets/")
+                    val outFile = File(otaRoot, cleanRel)
+                    outFile.parentFile?.mkdirs()
+
+                    val url = URL("$baseUrl$relPath?t=${System.currentTimeMillis()}")
+                    val conn = (url.openConnection() as HttpURLConnection).apply {
+                        requestMethod = "GET"
+                        connectTimeout = 10000
+                        readTimeout = 15000
+                        setRequestProperty("User-Agent", "AppCasa-OTA")
+                    }
+
+                    if (conn.responseCode in 200..299) {
+                        conn.inputStream.use { input ->
+                            FileOutputStream(outFile).use { output ->
+                                input.copyTo(output)
+                            }
+                        }
+                    }
+                    conn.disconnect()
+                }
+                "OK"
+            } catch (e: Exception) {
+                "ERROR:${e.message ?: "OTA"}"
+            }
+        }
     }
 }
