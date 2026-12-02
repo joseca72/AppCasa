@@ -103,10 +103,10 @@ a {
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(7, 25, 62, 0.65) 0%,
-    rgba(9, 34, 82, 0.08) 35%,
-    rgba(9, 34, 82, 0) 70%,
-    rgba(9, 34, 82, 0) 100%
+    rgba(7, 25, 62, 0.55) 0%,
+    rgba(9, 34, 82, 0.05) 45%,
+    rgba(13, 52, 118, 0.45) 82%,
+    #0d3476 100%
   );
   z-index: 3;
   pointer-events: none;
@@ -376,7 +376,7 @@ a {
 .content {
   position: relative;
   z-index: 2;
-  margin-top: -18px;
+  margin-top: -26px;
   padding: 20px 16px 24px;
   border-radius: 28px 28px 0 0;
   background: #0d3476;
