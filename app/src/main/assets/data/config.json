@@ -13,7 +13,7 @@
     "lat": 36.6854,
     "lng": -4.4712
   },
-  "googleMapsApiKey": "AIzaSyCLy0ZaU1rQEs9GbK1nwjmX03uznt6T3wU",
+  
   "ota": {
     "repo": "joseca72/app-casa",
     "branch": "main"
