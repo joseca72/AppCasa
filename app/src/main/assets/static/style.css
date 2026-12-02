@@ -68,14 +68,12 @@ a {
 }
 
 .hero-bg {
-  width: 100%;
-  background-size: cover;
-  background-position: center;
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: -45px;
+  width: 100%;
   background: url("casa.jpg") center 28% / cover no-repeat;
   opacity: 0.96;
   z-index: 0;
@@ -87,6 +85,7 @@ a {
   left: 0;
   right: 0;
   bottom: -45px;
+  width: 100%;
   background: url("casa.png") right bottom / contain no-repeat;
   z-index: 1;
   pointer-events: none;
@@ -106,10 +105,10 @@ a {
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(7, 25, 62, 0.5) 0%,
-    rgba(9, 34, 82, 0.05) 55%,
-    rgba(12, 49, 112, 0.55) 85%,
-    #0c3170 100%
+    rgba(7, 25, 62, 0.65) 0%,
+    rgba(9, 34, 82, 0.08) 35%,
+    rgba(9, 34, 82, 0) 70%,
+    rgba(9, 34, 82, 0) 100%
   );
   z-index: 3;
   pointer-events: none;
@@ -375,11 +374,30 @@ a {
   );
 }
 
+/* Difuminado suave solo en la parte baja para que no asome el corte junto a la esquina */
+.hero-bg,
+.house-layer {
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 68%,
+    rgba(0, 0, 0, 0.35) 85%,
+    transparent 96%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 68%,
+    rgba(0, 0, 0, 0.35) 85%,
+    transparent 96%
+  );
+}
+
 /* Contenido principal: azul sólido con blur para tapar limpio el corte de la foto */
 .content {
   position: relative;
   z-index: 2;
-  margin-top: 0;
+  margin-top: -24px;
   padding: 20px 16px 24px;
   border-radius: 28px 28px 0 0;
   background: #0d3476;
