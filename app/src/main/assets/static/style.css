@@ -404,10 +404,10 @@ a {
   border-radius: 28px 28px 0 0;
   background: linear-gradient(
       180deg,
-      rgba(10, 40, 96, 0.96) 0%,
-      rgba(8, 35, 86, 0.99) 100%
+      rgba(10, 40, 96, 0.98) 0%
+      rgba(8, 35, 86, 1) 100%
     );
-  border-top: 1px solid rgba(255, 255, 255, 0.26);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   box-shadow: 0 -10px 26px rgba(3, 12, 34, 0.35);
