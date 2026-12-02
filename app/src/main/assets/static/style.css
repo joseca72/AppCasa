@@ -376,21 +376,43 @@ a {
   );
 }
 
-.hero-bg,
-.house-layer {
+/* Difuminado: la foto se ve entera y nítida; el fundido ocurre POR DEBAJO de ella */
+.hero-bg {
+  bottom: -110px;
   -webkit-mask-image: linear-gradient(
     180deg,
     #000 0%,
-    #000 75%,
-    rgba(0, 0, 0, 0.4) 89%,
-    transparent 98%
+    #000 calc(100% - 118px),
+    rgba(0, 0, 0, 0.75) calc(100% - 85px),
+    rgba(0, 0, 0, 0.35) calc(100% - 50px),
+    rgba(0, 0, 0, 0.1) calc(100% - 22px),
+    transparent 100%
   );
   mask-image: linear-gradient(
     180deg,
     #000 0%,
-    #000 75%,
-    rgba(0, 0, 0, 0.4) 89%,
-    transparent 98%
+    #000 calc(100% - 118px),
+    rgba(0, 0, 0, 0.75) calc(100% - 85px),
+    rgba(0, 0, 0, 0.35) calc(100% - 50px),
+    rgba(0, 0, 0, 0.1) calc(100% - 22px),
+    transparent 100%
+  );
+}
+
+.house-layer {
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 calc(100% - 70px),
+    rgba(0, 0, 0, 0.4) calc(100% - 35px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 calc(100% - 70px),
+    rgba(0, 0, 0, 0.4) calc(100% - 35px),
+    transparent 100%
   );
 }
 
@@ -399,18 +421,14 @@ a {
 .content {
   position: relative;
   z-index: 2;
-  margin-top: -34px;
-  padding: 20px 16px 24px;
-  border-radius: 28px 28px 0 0;
+  margin-top: 0;
+  padding: 24px 16px 24px;
   background: linear-gradient(
     180deg,
-    rgba(10, 40, 96, 0.94) 0%,
-    rgba(8, 35, 86, 1) 100%
+    rgba(8, 35, 86, 0) 0%,
+    rgba(8, 35, 86, 0.55) 70px,
+    rgba(8, 35, 86, 1) 150px
   );
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 -10px 26px rgba(3, 12, 34, 0.35);
   display: flex;
   flex-direction: column;
   gap: 18px;
