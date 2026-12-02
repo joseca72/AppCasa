@@ -34,20 +34,34 @@
 
     <main class="content">
         <!-- Barra de ruta al trabajo -->
-        <a id="btn-maps" class="route-bar" href="#" target="_blank" rel="noopener noreferrer">
-            <div class="route-left">
-                <span class="car-icon">🚗</span>
-                <div>
-                    <div class="route-title" id="work-name">Hasta Málaga Nostrum</div>
-                    <div class="route-from" id="home-label">Desde Maqueda</div>
+        <!-- Botones de ida y vuelta -->
+        <div class="route-grid">
+            <a id="btn-maps-to-work" class="route-card" href="#" target="_blank" rel="noopener noreferrer">
+                <div class="route-card-top">
+                    <span class="car-icon">🚗</span>
+                    <span class="route-badge">Ida</span>
                 </div>
-            </div>
-            <div class="route-right">
-                <span class="route-time" id="route-duration">-- min</span>
-                <span class="route-km" id="route-distance">(-- km)</span>
-                <span class="chevron">›</span>
-            </div>
-        </a>
+                <div class="route-title" id="work-name">Málaga Nostrum</div>
+                <div class="route-from">Desde Maqueda</div>
+                <div class="route-stats">
+                    <span class="route-time" id="to-work-duration">-- min</span>
+                    <span class="route-km" id="to-work-distance">(-- km)</span>
+                </div>
+            </a>
+
+            <a id="btn-maps-to-home" class="route-card" href="#" target="_blank" rel="noopener noreferrer">
+                <div class="route-card-top">
+                    <span class="car-icon">🏠</span>
+                    <span class="route-badge">Vuelta</span>
+                </div>
+                <div class="route-title">Vuelta a Casa</div>
+                <div class="route-from">Desde M. Nostrum</div>
+                <div class="route-stats">
+                    <span class="route-time" id="to-home-duration">-- min</span>
+                    <span class="route-km" id="to-home-distance">(-- km)</span>
+                </div>
+            </a>
+        </div>
 
         <!-- Noticias de Maqueda -->
         <section class="news-section">

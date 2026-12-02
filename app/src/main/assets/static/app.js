@@ -77,36 +77,58 @@ function getTrafficMultiplier(date = new Date()) {
   return 1.05;
 }
 
+async function fetchSingleRoute(fromLat, fromLng, toLat, toLng) {
+  const osrmUrl =
+    `https://router.project-osrm.org/route/v1/driving/` +
+    `${fromLng},${fromLat};${toLng},${toLat}?overview=false`;
+
+  const res = await fetch(osrmUrl, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Error OSRM');
+  const data = await res.json();
+  const route = data.routes && data.routes[0];
+  if (!route) throw new Error('Sin ruta');
+
+  const adjustedSeconds = route.duration * getTrafficMultiplier();
+  return {
+    mins: Math.max(1, Math.round(adjustedSeconds / 60)),
+    km: (route.distance / 1000).toFixed(1).replace('.', ',')
+  };
+}
+
 async function loadRoute(home, work) {
-  const mapsUrl =
+  const toWorkMaps =
     `https://www.google.com/maps/dir/?api=1` +
     `&origin=${home.lat},${home.lng}` +
     `&destination=${work.lat},${work.lng}` +
     `&travelmode=driving`;
 
-  const btnMaps = document.getElementById('btn-maps');
-  if (btnMaps) btnMaps.href = mapsUrl;
+  const toHomeMaps =
+    `https://www.google.com/maps/dir/?api=1` +
+    `&origin=${work.lat},${work.lng}` +
+    `&destination=${home.lat},${home.lng}` +
+    `&travelmode=driving`;
+
+  const btnToWork = document.getElementById('btn-maps-to-work');
+  const btnToHome = document.getElementById('btn-maps-to-home');
+  if (btnToWork) btnToWork.href = toWorkMaps;
+  if (btnToHome) btnToHome.href = toHomeMaps;
 
   try {
-    const osrmUrl =
-      `https://router.project-osrm.org/route/v1/driving/` +
-      `${home.lng},${home.lat};${work.lng},${work.lat}?overview=false`;
-
-    const res = await fetch(osrmUrl, { cache: 'no-store' });
-    if (!res.ok) throw new Error('Error OSRM');
-    const data = await res.json();
-    const route = data.routes && data.routes[0];
-    if (!route) return;
-
-    const adjustedSeconds = route.duration * getTrafficMultiplier();
-    const mins = Math.max(1, Math.round(adjustedSeconds / 60));
-    const km = (route.distance / 1000).toFixed(1).replace('.', ',');
-
-    document.getElementById('route-duration').textContent = `${mins} min`;
-    document.getElementById('route-distance').textContent = `(${km} km)`;
+    const ida = await fetchSingleRoute(home.lat, home.lng, work.lat, work.lng);
+    document.getElementById('to-work-duration').textContent = `${ida.mins} min`;
+    document.getElementById('to-work-distance').textContent = `(${ida.km} km)`;
   } catch {
-    document.getElementById('route-duration').textContent = '~20 min';
-    document.getElementById('route-distance').textContent = '(17,3 km)';
+    document.getElementById('to-work-duration').textContent = '~20 min';
+    document.getElementById('to-work-distance').textContent = '(17,3 km)';
+  }
+
+  try {
+    const vuelta = await fetchSingleRoute(work.lat, work.lng, home.lat, home.lng);
+    document.getElementById('to-home-duration').textContent = `${vuelta.mins} min`;
+    document.getElementById('to-home-distance').textContent = `(${vuelta.km} km)`;
+  } catch {
+    document.getElementById('to-home-duration').textContent = '~20 min';
+    document.getElementById('to-home-distance').textContent = '(17,3 km)';
   }
 }
 
@@ -282,8 +304,7 @@ async function initDashboard() {
   const cfg = await loadConfig();
   document.getElementById('zone-name').textContent = cfg.home.zone;
   document.getElementById('zone-sub').textContent = cfg.home.sub;
-  document.getElementById('work-name').textContent = cfg.work.name;
-  document.getElementById('home-label').textContent = 'Desde Maqueda';
+  document.getElementById('work-name').textContent = cfg.work.name.replace(/^Hasta\s+/i, '');
 
   loadWeather(cfg.home);
   loadNews();
@@ -566,3 +587,5 @@ function applyDayPeriod() {
   if (!hero) return;
   hero.dataset.period = getDayPeriod();
 }
+
+
