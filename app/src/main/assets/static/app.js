@@ -67,6 +67,16 @@ async function loadWeather(home) {
   }
 }
 
+function getTrafficMultiplier(date = new Date()) {
+  const hour = date.getHours();
+  const isWeekday = date.getDay() >= 1 && date.getDay() <= 5;
+  if (!isWeekday) return 1.0;
+  if ((hour >= 7 && hour <= 9) || (hour >= 14 && hour <= 15) || (hour >= 18 && hour <= 20)) {
+    return 1.2;
+  }
+  return 1.05;
+}
+
 async function loadRoute(home, work) {
   const mapsUrl =
     `https://www.google.com/maps/dir/?api=1` +
@@ -82,13 +92,14 @@ async function loadRoute(home, work) {
       `https://router.project-osrm.org/route/v1/driving/` +
       `${home.lng},${home.lat};${work.lng},${work.lat}?overview=false`;
 
-    const res = await fetch(osrmUrl);
+    const res = await fetch(osrmUrl, { cache: 'no-store' });
     if (!res.ok) throw new Error('Error OSRM');
     const data = await res.json();
     const route = data.routes && data.routes[0];
     if (!route) return;
 
-    const mins = Math.round(route.duration / 60);
+    const adjustedSeconds = route.duration * getTrafficMultiplier();
+    const mins = Math.max(1, Math.round(adjustedSeconds / 60));
     const km = (route.distance / 1000).toFixed(1).replace('.', ',');
 
     document.getElementById('route-duration').textContent = `${mins} min`;
@@ -275,8 +286,13 @@ async function initDashboard() {
   document.getElementById('home-label').textContent = 'Desde Maqueda';
 
   loadWeather(cfg.home);
-  loadRoute(cfg.home, cfg.work);
   loadNews();
+
+  if (window.routeRefreshTimer) clearInterval(window.routeRefreshTimer);
+  loadRoute(cfg.home, cfg.work);
+  window.routeRefreshTimer = setInterval(() => {
+    loadRoute(cfg.home, cfg.work);
+  }, 5 * 60 * 1000);
 }
 
 document.getElementById('btn-refresh')?.addEventListener('click', () => initDashboard());
