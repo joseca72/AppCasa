@@ -1,6 +1,6 @@
 {
-  "version": 6,
-  "versionName": "1.0.6",
+  "version": 7,
+  "versionName": "1.0.7",
   "notes": "Previsión semanal, efectos climáticos y comprobador OTA",
   "files": [
     "app/src/main/assets/index.html",

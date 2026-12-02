@@ -184,6 +184,7 @@ async function fetchNewsItems(rssRaw) {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return parseRssXml(await res.text());
 }
+
 async function enrichItemsWithOgImages(items) {
   if (!window.AndroidBridge || typeof window.AndroidBridge.fetchOgImage !== 'function') {
     return items;
@@ -211,6 +212,7 @@ async function enrichItemsWithOgImages(items) {
     })
   );
 }
+
 async function loadNews() {
   const container = document.getElementById('news-list');
   const feeds = [
@@ -414,22 +416,6 @@ function closeWeeklyWeather() {
   modal.setAttribute('aria-hidden', 'true');
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  const weatherHero = document.querySelector('.weather-hero');
-  const closeBtn = document.getElementById('btn-close-weekly');
-  const backdrop = document.getElementById('weekly-backdrop');
-
-  if (weatherHero) {
-    weatherHero.addEventListener('click', openWeeklyWeather);
-  }
-  if (closeBtn) {
-    closeBtn.addEventListener('click', closeWeeklyWeather);
-  }
-  if (backdrop) {
-    backdrop.addEventListener('click', closeWeeklyWeather);
-  }
-});
-
 const OTA_VERSION_URL =
   'https://raw.githubusercontent.com/joseca72/AppCasa/main/version.json';
 const OTA_RAW_BASE =
@@ -481,9 +467,17 @@ function showUpdatePrompt(remoteInfo, onAccept) {
 
   banner.querySelector('#ota-btn-now')?.addEventListener('click', async () => {
     const btnNow = banner.querySelector('#ota-btn-now');
-    if (btnNow) btnNow.textContent = 'Actualizando...';
-    await onAccept();
-    banner.remove();
+    if (btnNow) {
+      btnNow.disabled = true;
+      btnNow.textContent = 'Actualizando...';
+    }
+    const ok = await onAccept();
+    if (ok) {
+      banner.remove();
+    } else if (btnNow) {
+      btnNow.disabled = false;
+      btnNow.textContent = 'Actualizar';
+    }
   });
 }
 
@@ -500,14 +494,59 @@ async function checkForOtaUpdate() {
 
     if (remoteVersion > currentVersion) {
       showUpdatePrompt(remote, async () => {
-        if (window.AndroidBridge && typeof window.AndroidBridge.applyOtaUpdate === 'function') {
-          window.AndroidBridge.applyOtaUpdate(JSON.stringify(remote));
+        try {
+          if (window.AndroidBridge && typeof window.AndroidBridge.downloadOtaFiles === 'function') {
+            const result = window.AndroidBridge.downloadOtaFiles(JSON.stringify(remote));
+            if (typeof result === 'string' && result.startsWith('ERROR:')) {
+              console.error('Error en downloadOtaFiles:', result);
+              return false;
+            }
+          }
+        } catch (err) {
+          console.error('Error descargando OTA:', err);
+          return false;
         }
+
         localStorage.setItem(LOCAL_VERSION_KEY, String(remoteVersion));
         window.location.reload();
+        return true;
       });
     }
   } catch {
     // Sin conexión o sin cambios: no interrumpe el uso normal
   }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const weatherHero = document.querySelector('.weather-hero');
+  const closeBtn = document.getElementById('btn-close-weekly');
+  const backdrop = document.getElementById('weekly-backdrop');
+
+  if (weatherHero) {
+    weatherHero.addEventListener('click', openWeeklyWeather);
+  }
+  if (closeBtn) {
+    closeBtn.addEventListener('click', closeWeeklyWeather);
+  }
+  if (backdrop) {
+    backdrop.addEventListener('click', closeWeeklyWeather);
+  }
+
+  applyDayPeriod();
+  setInterval(applyDayPeriod, 15 * 60 * 1000);
+
+  checkForOtaUpdate();
+});
+
+function getDayPeriod(date = new Date()) {
+  const hour = date.getHours();
+  if (hour >= 7 && hour < 18) return 'morning';
+  if (hour >= 18 && hour < 21) return 'sunset';
+  return 'night';
+}
+
+function applyDayPeriod() {
+  const hero = document.querySelector('.hero');
+  if (!hero) return;
+  hero.dataset.period = getDayPeriod();
 }

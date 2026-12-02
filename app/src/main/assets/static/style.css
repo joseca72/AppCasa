@@ -699,3 +699,55 @@ a {
   font-size: 20px;
   color: var(--text-muted);
 }
+
+.house-layer {
+  position: absolute;
+  inset: 0;
+  background: url("casa.png") right bottom / contain no-repeat;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.weather-fx {
+  z-index: 2;
+}
+
+.hero-gradient {
+  z-index: 3;
+}
+
+.topbar,
+.weather-hero {
+  z-index: 4;
+}
+
+/* Franjas horarias sobre el fondo/escena */
+.hero[data-period="morning"] .hero-bg {
+  filter: saturate(1.05) brightness(1.03);
+}
+
+.hero[data-period="sunset"] .hero-bg {
+  filter: sepia(0.28) saturate(1.35) hue-rotate(-14deg) brightness(0.92);
+}
+
+.hero[data-period="sunset"] .hero-gradient {
+  background: linear-gradient(
+    180deg,
+    rgba(120, 42, 38, 0.52) 0%,
+    rgba(214, 102, 42, 0.24) 48%,
+    rgba(25, 24, 62, 0.35) 100%
+  );
+}
+
+.hero[data-period="night"] .hero-bg {
+  filter: brightness(0.52) contrast(1.12) saturate(0.85) hue-rotate(15deg);
+}
+
+.hero[data-period="night"] .hero-gradient {
+  background: linear-gradient(
+    180deg,
+    rgba(4, 10, 28, 0.78) 0%,
+    rgba(8, 20, 52, 0.45) 55%,
+    rgba(6, 16, 40, 0.25) 100%
+  );
+}
