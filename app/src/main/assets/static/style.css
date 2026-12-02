@@ -752,20 +752,20 @@ a {
   );
 }
 
-/* Rejilla de 2 botones (Ida y Vuelta) liquid glass */
+/* Rejilla de 2 botones compactos (misma altura que la barra anterior) */
 .route-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: 10px;
 }
 
 .route-card {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 14px 15px;
-  border-radius: 22px;
+  justify-content: center;
+  gap: 4px;
+  padding: 11px 13px;
+  border-radius: 20px;
   color: var(--text-main);
   background: linear-gradient(
     135deg,
@@ -788,51 +788,54 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 6px;
 }
 
 .car-icon {
-  font-size: 20px;
+  font-size: 16px;
+  line-height: 1;
 }
 
 .route-badge {
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.4px;
-  padding: 3px 8px;
+  letter-spacing: 0.3px;
+  padding: 2px 7px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.18);
   border: 1px solid rgba(255, 255, 255, 0.28);
 }
 
 .route-title {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--text-main);
-  line-height: 1.2;
-  margin-top: 2px;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .route-from {
-  font-size: 11.5px;
-  color: var(--text-muted);
+  display: none;
 }
 
 .route-stats {
   display: flex;
   align-items: baseline;
-  gap: 5px;
-  margin-top: 4px;
-  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 1px;
 }
 
 .route-time {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
+  line-height: 1.1;
   color: var(--text-main);
 }
 
 .route-km {
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--text-muted);
 }
