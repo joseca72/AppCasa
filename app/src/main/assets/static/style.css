@@ -376,6 +376,25 @@ a {
   );
 }
 
+.hero-bg,
+.house-layer {
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 45%,
+    rgba(0, 0, 0, 0.35) 68%,
+    transparent 84%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 45%,
+    rgba(0, 0, 0, 0.35) 68%,
+    transparent 84%
+  );
+}
+
+
 /* Contenido principal (única definición limpia) */
 .content {
   position: relative;
@@ -384,10 +403,10 @@ a {
   padding: 20px 16px 24px;
   border-radius: 28px 28px 0 0;
   background: linear-gradient(
-    180deg,
-    rgba(13, 52, 118, 0.86) 0%,
-    rgba(8, 35, 86, 0.96) 100%
-  );
+      180deg,
+      rgba(10, 40, 96, 0.96) 0%,
+      rgba(8, 35, 86, 0.99) 100%
+    );
   border-top: 1px solid rgba(255, 255, 255, 0.26);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
