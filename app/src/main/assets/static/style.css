@@ -68,6 +68,9 @@ a {
 }
 
 .hero-bg {
+  width: 100%;
+  background-size: cover;
+  background-position: center;
   position: absolute;
   top: 0;
   left: 0;
@@ -376,9 +379,9 @@ a {
 .content {
   position: relative;
   z-index: 2;
-  margin-top: -26px;
+  margin-top: 0;
   padding: 20px 16px 24px;
-  border-radius: 28px 28px 0 0;
+  border-radius: 0;
   background: #0d3476;
   border-top: 1px solid rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(18px);
