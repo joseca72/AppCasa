@@ -44,7 +44,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         val assetLoader = assetLoaderBuilder.build()
-
+        webView.isVerticalScrollBarEnabled = false
+        webView.isHorizontalScrollBarEnabled = false
         webView.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -227,3 +228,4 @@ class MainActivity : AppCompatActivity() {
         }
     }
 }
+
