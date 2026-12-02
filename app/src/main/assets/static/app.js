@@ -10,7 +10,8 @@ const DEFAULT_CONFIG = {
     name: 'Hasta Málaga Nostrum',
     lat: 36.6854,
     lng: -4.4712
-  }
+  },
+  googleMapsApiKey: ''
 };
 
 async function loadConfig() {
@@ -20,7 +21,8 @@ async function loadConfig() {
     const data = await res.json();
     return {
       home: { ...DEFAULT_CONFIG.home, ...(data.home || {}) },
-      work: { ...DEFAULT_CONFIG.work, ...(data.work || {}) }
+      work: { ...DEFAULT_CONFIG.work, ...(data.work || {}) },
+      googleMapsApiKey: data.googleMapsApiKey || DEFAULT_CONFIG.googleMapsApiKey
     };
   } catch {
     return DEFAULT_CONFIG;
@@ -95,7 +97,44 @@ async function fetchSingleRoute(fromLat, fromLng, toLat, toLng) {
   };
 }
 
-async function loadRoute(home, work) {
+async function fetchRouteWithTraffic(fromLat, fromLng, toLat, toLng, apiKey = '') {
+  if (apiKey) {
+    try {
+      const res = await fetch('https://routes.googleapis.com/directions/v2:computeRoutes', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Goog-Api-Key': apiKey,
+          'X-Goog-FieldMask': 'routes.duration,routes.distanceMeters'
+        },
+        body: JSON.stringify({
+          origin: { location: { latLng: { latitude: fromLat, longitude: fromLng } } },
+          destination: { location: { latLng: { latitude: toLat, longitude: toLng } } },
+          travelMode: 'DRIVE',
+          routingPreference: 'TRAFFIC_AWARE'
+        })
+      });
+
+      if (res.ok) {
+        const data = await res.json();
+        const route = data.routes && data.routes[0];
+        if (route && route.duration) {
+          const seconds = parseInt(String(route.duration).replace('s', ''), 10);
+          return {
+            mins: Math.max(1, Math.round(seconds / 60)),
+            km: ((route.distanceMeters || 0) / 1000).toFixed(1).replace('.', ',')
+          };
+        }
+      }
+    } catch {
+      // Si falla Google Routes API, usa OSRM como respaldo
+    }
+  }
+
+  return fetchSingleRoute(fromLat, fromLng, toLat, toLng);
+}
+
+async function loadRoute(home, work, apiKey = '') {
   const toWorkMaps =
     `https://www.google.com/maps/dir/?api=1` +
     `&origin=${home.lat},${home.lng}` +
@@ -114,7 +153,7 @@ async function loadRoute(home, work) {
   if (btnToHome) btnToHome.href = toHomeMaps;
 
   try {
-    const ida = await fetchSingleRoute(home.lat, home.lng, work.lat, work.lng);
+    const ida = await fetchRouteWithTraffic(home.lat, home.lng, work.lat, work.lng, apiKey);
     document.getElementById('to-work-duration').textContent = `${ida.mins} min`;
     document.getElementById('to-work-distance').textContent = `(${ida.km} km)`;
   } catch {
@@ -123,7 +162,7 @@ async function loadRoute(home, work) {
   }
 
   try {
-    const vuelta = await fetchSingleRoute(work.lat, work.lng, home.lat, home.lng);
+    const vuelta = await fetchRouteWithTraffic(work.lat, work.lng, home.lat, home.lng, apiKey);
     document.getElementById('to-home-duration').textContent = `${vuelta.mins} min`;
     document.getElementById('to-home-distance').textContent = `(${vuelta.km} km)`;
   } catch {
@@ -310,9 +349,9 @@ async function initDashboard() {
   loadNews();
 
   if (window.routeRefreshTimer) clearInterval(window.routeRefreshTimer);
-  loadRoute(cfg.home, cfg.work);
+  loadRoute(cfg.home, cfg.work, cfg.googleMapsApiKey || '');
   window.routeRefreshTimer = setInterval(() => {
-    loadRoute(cfg.home, cfg.work);
+    loadRoute(cfg.home, cfg.work, cfg.googleMapsApiKey || '');
   }, 5 * 60 * 1000);
 }
 
@@ -587,5 +626,3 @@ function applyDayPeriod() {
   if (!hero) return;
   hero.dataset.period = getDayPeriod();
 }
-
-
