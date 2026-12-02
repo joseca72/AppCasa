@@ -381,16 +381,16 @@ a {
   -webkit-mask-image: linear-gradient(
     180deg,
     #000 0%,
-    #000 45%,
-    rgba(0, 0, 0, 0.35) 68%,
-    transparent 84%
+    #000 30%,
+    rgba(0, 0, 0, 0.25) 55%,
+    transparent 72%
   );
   mask-image: linear-gradient(
     180deg,
     #000 0%,
-    #000 45%,
-    rgba(0, 0, 0, 0.35) 68%,
-    transparent 84%
+    #000 30%,
+    rgba(0, 0, 0, 0.25) 55%,
+    transparent 72%
   );
 }
 
@@ -403,10 +403,10 @@ a {
   padding: 20px 16px 24px;
   border-radius: 28px 28px 0 0;
   background: linear-gradient(
-      180deg,
-      rgba(10, 40, 96, 0.98) 0%
-      rgba(8, 35, 86, 1) 100%
-    );
+    180deg,
+    rgba(10, 40, 96, 0.98) 0%,
+    rgba(8, 35, 86, 1) 100%
+  );
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
