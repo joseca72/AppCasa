@@ -69,10 +69,7 @@ a {
 
 .hero-bg {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: -45px;
+  inset: 0;
   width: 100%;
   background: url("casa.jpg") center 28% / cover no-repeat;
   opacity: 0.96;
@@ -81,10 +78,7 @@ a {
 
 .house-layer {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: -45px;
+  inset: 0;
   width: 100%;
   background: url("casa.png") right bottom / contain no-repeat;
   z-index: 1;
@@ -394,17 +388,19 @@ a {
 }
 
 /* Contenido principal: azul sólido con blur para tapar limpio el corte de la foto */
+/* Contenido principal: azul sólido sin transparencia ni sombra superior */
 .content {
   position: relative;
   z-index: 2;
   margin-top: -24px;
   padding: 20px 16px 24px;
   border-radius: 28px 28px 0 0;
-  background: #0d3476;
-  border-top: 1px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  box-shadow: 0 -10px 26px rgba(3, 12, 34, 0.35);
+  background-color: #0d3476;
+  background-image: none;
+  border-top: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   gap: 18px;
